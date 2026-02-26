@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { addExpense, getTodayDate } from "@/lib/expenses";
+import { addExpense } from "@/lib/expenses";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 
 interface AddExpenseFormProps {
   onAdded: () => void;
+  selectedDate: string;
 }
 
-const AddExpenseForm = ({ onAdded }: AddExpenseFormProps) => {
+const AddExpenseForm = ({ onAdded, selectedDate }: AddExpenseFormProps) => {
   const [item, setItem] = useState("");
   const [quantity, setQuantity] = useState("");
   const [price, setPrice] = useState("");
@@ -35,7 +36,7 @@ const AddExpenseForm = ({ onAdded }: AddExpenseFormProps) => {
       item: trimmedItem,
       quantity: q,
       price: p,
-      date: getTodayDate(),
+      date: selectedDate,
     });
 
     setItem("");
