@@ -47,3 +47,29 @@ export const formatDateUrdu = (dateStr: string): string => {
 export const formatPrice = (price: number): string => {
   return `Rs ${price.toLocaleString("ur-PK")}`;
 };
+
+export const getMonthExpenses = (year: number, month: number): Expense[] => {
+  const expenses = getExpenses();
+  return expenses.filter((e) => {
+    const d = new Date(e.date);
+    return d.getFullYear() === year && d.getMonth() === month;
+  });
+};
+
+export const getMonthlyBudget = (): number => {
+  const saved = localStorage.getItem("monthly-budget");
+  return saved ? Number(saved) : 30000;
+};
+
+export const setMonthlyBudget = (amount: number) => {
+  localStorage.setItem("monthly-budget", String(amount));
+};
+
+export const getUrduMonth = (month: number): string => {
+  const months = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"];
+  return months[month];
+};
+
+export const getDaysInMonth = (year: number, month: number): number => {
+  return new Date(year, month + 1, 0).getDate();
+};
