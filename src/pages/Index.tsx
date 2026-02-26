@@ -16,8 +16,8 @@ const Index = () => {
 
   const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
 
-  const allExpenses = getExpenses();
-
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const allExpenses = getExpenses(); // re-reads on refreshKey change
   // Filter by date
   let filtered = allExpenses.filter((e) => e.date === selectedDate);
 
@@ -37,7 +37,7 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-20" key={refreshKey}>
+    <div className="min-h-screen bg-background pb-20">
       {/* Header */}
       <header className="gradient-header py-6 px-4">
         <div className="container max-w-lg mx-auto">
@@ -58,7 +58,7 @@ const Index = () => {
         {/* Add Expense Form */}
         <div className="bg-card rounded-xl p-5 shadow-card">
           <h2 className="text-xl font-bold mb-4">نیا اندراج</h2>
-          <AddExpenseForm onAdded={refresh} />
+          <AddExpenseForm onAdded={refresh} selectedDate={selectedDate} />
         </div>
 
         {/* Search */}
