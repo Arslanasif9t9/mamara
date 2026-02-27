@@ -1,22 +1,38 @@
-import { useState, useCallback, useMemo } from "react";
-import { getExpenses, getTodayDate, formatDateUrdu } from "@/lib/expenses";
+import { useState, useCallback, useMemo, useEffect } from "react";
+import { fetchExpenses, getTodayDate, formatDateUrdu, Expense } from "@/lib/expenses";
 import AddExpenseForm from "@/components/AddExpenseForm";
 import ExpenseList from "@/components/ExpenseList";
 import SearchBar from "@/components/SearchBar";
 import DateNavigator from "@/components/DateNavigator";
 import BottomNav from "@/components/BottomNav";
-import { Wallet } from "lucide-react";
+import { Wallet, Loader2 } from "lucide-react";
 
 const Index = () => {
   const [selectedDate, setSelectedDate] = useState(getTodayDate());
   const [search, setSearch] = useState("");
   const [fromDate, setFromDate] = useState<string | null>(null);
   const [toDate, setToDate] = useState<string | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [allExpenses, setAllExpenses] = useState<Expense[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
+  const loadExpenses = useCallback(async () => {
+    try {
+      const data = await fetchExpenses();
+      setAllExpenses(data);
+    } catch (err) {
+      console.error("Failed to load expenses", err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  const allExpenses = useMemo(() => getExpenses(), [refreshKey]);
+  useEffect(() => {
+    loadExpenses();
+  }, [loadExpenses]);
+
+  const refresh = useCallback(() => {
+    loadExpenses();
+  }, [loadExpenses]);
 
   // Filter by date
   const filtered = useMemo(() => allExpenses.filter((e) => e.date === selectedDate), [allExpenses, selectedDate]);
@@ -50,7 +66,7 @@ const Index = () => {
       </header>
 
       <main className="container max-w-lg mx-auto py-6 px-4 space-y-6">
-        {/* Search - now at top */}
+        {/* Search */}
         <SearchBar
           value={search}
           onChange={setSearch}
@@ -81,11 +97,17 @@ const Index = () => {
               ? `🔍 تلاش کے نتائج (${searchResults.length})`
               : `📋 ${formatDateUrdu(selectedDate)} کے اخراجات`}
           </h2>
-          <ExpenseList
-            expenses={isSearching ? searchResults : filtered}
-            onDelete={refresh}
-            showDate={!!isSearching}
-          />
+          {loading ? (
+            <div className="flex justify-center py-12">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            </div>
+          ) : (
+            <ExpenseList
+              expenses={isSearching ? searchResults : filtered}
+              onDelete={refresh}
+              showDate={!!isSearching}
+            />
+          )}
         </div>
       </main>
 

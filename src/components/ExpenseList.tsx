@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { Trash2 } from "lucide-react";
-import { Expense, formatPrice, deleteExpense, formatDateUrdu } from "@/lib/expenses";
+import { Expense, formatPrice, deleteExpenseFromDb, formatDateUrdu } from "@/lib/expenses";
 import { Button } from "@/components/ui/button";
 
 interface ExpenseListProps {
@@ -9,6 +10,8 @@ interface ExpenseListProps {
 }
 
 const ExpenseList = ({ expenses, onDelete, showDate }: ExpenseListProps) => {
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
   if (expenses.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground">
@@ -20,9 +23,16 @@ const ExpenseList = ({ expenses, onDelete, showDate }: ExpenseListProps) => {
 
   const total = expenses.reduce((sum, e) => sum + e.price, 0);
 
-  const handleDelete = (id: string) => {
-    deleteExpense(id);
-    onDelete();
+  const handleDelete = async (id: string) => {
+    setDeletingId(id);
+    try {
+      await deleteExpenseFromDb(id);
+      onDelete();
+    } catch {
+      // silently fail
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (
@@ -50,6 +60,7 @@ const ExpenseList = ({ expenses, onDelete, showDate }: ExpenseListProps) => {
               variant="ghost"
               size="icon"
               onClick={() => handleDelete(expense.id)}
+              disabled={deletingId === expense.id}
               className="text-destructive hover:bg-destructive/10 shrink-0"
             >
               <Trash2 className="w-4 h-4" />

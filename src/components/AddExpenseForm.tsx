@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { addExpense } from "@/lib/expenses";
+import { addExpenseToDb } from "@/lib/expenses";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
@@ -14,9 +14,10 @@ const AddExpenseForm = ({ onAdded, selectedDate }: AddExpenseFormProps) => {
   const [item, setItem] = useState("");
   const [quantity, setQuantity] = useState("");
   const [price, setPrice] = useState("");
+  const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     const trimmedItem = item.trim();
@@ -32,18 +33,24 @@ const AddExpenseForm = ({ onAdded, selectedDate }: AddExpenseFormProps) => {
       return;
     }
 
-    addExpense({
-      item: trimmedItem,
-      quantity: q,
-      price: p,
-      date: selectedDate,
-    });
-
-    setItem("");
-    setQuantity("");
-    setPrice("");
-    onAdded();
-    toast({ title: "✅ اندراج ہو گیا!" });
+    setLoading(true);
+    try {
+      await addExpenseToDb({
+        item: trimmedItem,
+        quantity: q,
+        price: p,
+        date: selectedDate,
+      });
+      setItem("");
+      setQuantity("");
+      setPrice("");
+      onAdded();
+      toast({ title: "✅ اندراج ہو گیا!" });
+    } catch {
+      toast({ title: "❌ اندراج میں مسئلہ ہوا", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -77,9 +84,9 @@ const AddExpenseForm = ({ onAdded, selectedDate }: AddExpenseFormProps) => {
           />
         </div>
       </div>
-      <Button type="submit" className="w-full h-12 text-lg gap-2">
+      <Button type="submit" className="w-full h-12 text-lg gap-2" disabled={loading}>
         <Plus className="w-5 h-5" />
-        اندراج کریں
+        {loading ? "محفوظ ہو رہا ہے..." : "اندراج کریں"}
       </Button>
     </form>
   );
