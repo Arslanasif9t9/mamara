@@ -1,6 +1,6 @@
 import { ChevronRight, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatDateUrdu } from "@/lib/expenses";
+import { formatDateUrdu, getTodayDate } from "@/lib/expenses";
 
 interface DateNavigatorProps {
   date: string;
@@ -9,15 +9,13 @@ interface DateNavigatorProps {
 
 const DateNavigator = ({ date, onDateChange }: DateNavigatorProps) => {
   const changeDay = (delta: number) => {
-    const d = new Date(date);
-    d.setDate(d.getDate() + delta);
-    const newDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const [y, m, d] = date.split("-").map(Number);
+    const dt = new Date(y, m - 1, d + delta);
+    const newDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
     onDateChange(newDate);
   };
 
-  const today = new Date();
-  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const isToday = date === todayStr;
+  const isToday = date === getTodayDate();
 
   return (
     <div className="flex items-center justify-between bg-card rounded-lg p-3 shadow-card">
