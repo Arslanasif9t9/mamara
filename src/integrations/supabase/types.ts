@@ -14,7 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      expenses: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          item: string
+          price: number
+          quantity: number
+        }
+        Insert: {
+          created_at?: string
+          date?: string
+          id?: string
+          item: string
+          price?: number
+          quantity?: number
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          item?: string
+          price?: number
+          quantity?: number
+        }
+        Relationships: []
+      }
+      settings: {
+        Row: {
+          key: string
+          value: string
+        }
+        Insert: {
+          key: string
+          value: string
+        }
+        Update: {
+          key?: string
+          value?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

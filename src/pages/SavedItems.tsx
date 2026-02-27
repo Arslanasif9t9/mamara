@@ -1,16 +1,28 @@
-import { useState, useMemo } from "react";
-import { getExpenses, formatPrice, formatDateUrdu } from "@/lib/expenses";
+import { useState, useMemo, useEffect, useCallback } from "react";
+import { fetchExpenses, formatPrice, formatDateUrdu, Expense } from "@/lib/expenses";
 import BottomNav from "@/components/BottomNav";
-import { BookOpen, Calendar, TrendingDown, TrendingUp } from "lucide-react";
+import { BookOpen, Calendar, TrendingDown, TrendingUp, Loader2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const SavedItems = () => {
-  const [refreshKey] = useState(0);
-  const expenses = useMemo(() => getExpenses(), [refreshKey]);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Group by date
+  const load = useCallback(async () => {
+    try {
+      const data = await fetchExpenses();
+      setExpenses(data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
   const grouped = useMemo(() => {
-    const map: Record<string, typeof expenses> = {};
+    const map: Record<string, Expense[]> = {};
     expenses.forEach((e) => {
       if (!map[e.date]) map[e.date] = [];
       map[e.date].push(e);
@@ -18,7 +30,6 @@ const SavedItems = () => {
     return Object.entries(map).sort(([a], [b]) => b.localeCompare(a));
   }, [expenses]);
 
-  // Most bought items
   const itemCounts = useMemo(() => {
     const map: Record<string, { count: number; total: number }> = {};
     expenses.forEach((e) => {
@@ -26,22 +37,23 @@ const SavedItems = () => {
       map[e.item].count++;
       map[e.item].total += e.price;
     });
-    return Object.entries(map)
-      .map(([name, data]) => ({ name, ...data }))
-      .sort((a, b) => b.count - a.count);
+    return Object.entries(map).map(([name, data]) => ({ name, ...data })).sort((a, b) => b.count - a.count);
   }, [expenses]);
 
-  // Most expensive days
   const expensiveDays = useMemo(() => {
     return grouped
-      .map(([date, items]) => ({
-        date,
-        total: items.reduce((s, e) => s + e.price, 0),
-        count: items.length,
-      }))
+      .map(([date, items]) => ({ date, total: items.reduce((s, e) => s + e.price, 0), count: items.length }))
       .sort((a, b) => b.total - a.total)
       .slice(0, 10);
   }, [grouped]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background pb-20">
@@ -118,11 +130,7 @@ const SavedItems = () => {
               expensiveDays.map((day, i) => (
                 <div key={day.date} className="bg-card rounded-xl p-4 shadow-card flex justify-between items-center">
                   <div className="flex items-center gap-3">
-                    {i < 3 ? (
-                      <TrendingUp className="w-5 h-5 text-destructive" />
-                    ) : (
-                      <TrendingDown className="w-5 h-5 text-primary" />
-                    )}
+                    {i < 3 ? <TrendingUp className="w-5 h-5 text-destructive" /> : <TrendingDown className="w-5 h-5 text-primary" />}
                     <div>
                       <p className="font-bold">{formatDateUrdu(day.date)}</p>
                       <p className="text-sm text-muted-foreground">{day.count} اشیاء</p>
@@ -139,7 +147,6 @@ const SavedItems = () => {
       <footer className="text-center py-6 text-muted-foreground text-sm pb-24">
         <p>🇵🇰 آپ کے بیٹے <span className="font-bold text-primary">ارسلان آصف</span> کا تحفہ ❤️</p>
       </footer>
-
       <BottomNav />
     </div>
   );
