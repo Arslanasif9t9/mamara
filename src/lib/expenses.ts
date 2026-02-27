@@ -39,9 +39,9 @@ export const getTodayDate = (): string => {
 };
 
 export const formatDateUrdu = (dateStr: string): string => {
-  const d = new Date(dateStr);
+  const [y, m, d] = dateStr.split("-").map(Number);
   const months = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"];
-  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  return `${d} ${months[m - 1]} ${y}`;
 };
 
 export const formatPrice = (price: number): string => {

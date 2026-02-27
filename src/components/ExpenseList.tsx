@@ -1,13 +1,14 @@
 import { Trash2 } from "lucide-react";
-import { Expense, formatPrice, deleteExpense } from "@/lib/expenses";
+import { Expense, formatPrice, deleteExpense, formatDateUrdu } from "@/lib/expenses";
 import { Button } from "@/components/ui/button";
 
 interface ExpenseListProps {
   expenses: Expense[];
   onDelete: () => void;
+  showDate?: boolean;
 }
 
-const ExpenseList = ({ expenses, onDelete }: ExpenseListProps) => {
+const ExpenseList = ({ expenses, onDelete, showDate }: ExpenseListProps) => {
   if (expenses.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground">
@@ -36,6 +37,9 @@ const ExpenseList = ({ expenses, onDelete }: ExpenseListProps) => {
             <p className="text-lg font-bold truncate">{expense.item}</p>
             <p className="text-muted-foreground text-sm">
               مقدار: {expense.quantity}
+              {showDate && (
+                <span className="mr-3">📅 {formatDateUrdu(expense.date)}</span>
+              )}
             </p>
           </div>
           <div className="flex items-center gap-3 mr-4">

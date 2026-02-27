@@ -1,5 +1,5 @@
-import { useState, useCallback } from "react";
-import { getExpenses, getTodayDate } from "@/lib/expenses";
+import { useState, useCallback, useMemo } from "react";
+import { getExpenses, getTodayDate, formatDateUrdu } from "@/lib/expenses";
 import AddExpenseForm from "@/components/AddExpenseForm";
 import ExpenseList from "@/components/ExpenseList";
 import SearchBar from "@/components/SearchBar";
@@ -16,25 +16,23 @@ const Index = () => {
 
   const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const allExpenses = getExpenses(); // re-reads on refreshKey change
+  const allExpenses = useMemo(() => getExpenses(), [refreshKey]);
+
   // Filter by date
-  let filtered = allExpenses.filter((e) => e.date === selectedDate);
+  const filtered = useMemo(() => allExpenses.filter((e) => e.date === selectedDate), [allExpenses, selectedDate]);
 
   // Search + date filter logic
   const isSearching = search.trim().length > 0 || fromDate || toDate;
-  let searchResults = allExpenses;
-
-  if (search.trim()) {
-    const q = search.trim().toLowerCase();
-    searchResults = searchResults.filter((e) => e.item.toLowerCase().includes(q));
-  }
-  if (fromDate) {
-    searchResults = searchResults.filter((e) => e.date >= fromDate);
-  }
-  if (toDate) {
-    searchResults = searchResults.filter((e) => e.date <= toDate);
-  }
+  const searchResults = useMemo(() => {
+    let results = allExpenses;
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      results = results.filter((e) => e.item.toLowerCase().includes(q));
+    }
+    if (fromDate) results = results.filter((e) => e.date >= fromDate);
+    if (toDate) results = results.filter((e) => e.date <= toDate);
+    return results;
+  }, [allExpenses, search, fromDate, toDate]);
 
   return (
     <div className="min-h-screen bg-background pb-20">
@@ -52,16 +50,7 @@ const Index = () => {
       </header>
 
       <main className="container max-w-lg mx-auto py-6 px-4 space-y-6">
-        {/* Date Navigator */}
-        <DateNavigator date={selectedDate} onDateChange={setSelectedDate} />
-
-        {/* Add Expense Form */}
-        <div className="bg-card rounded-xl p-5 shadow-card">
-          <h2 className="text-xl font-bold mb-4">نیا اندراج</h2>
-          <AddExpenseForm onAdded={refresh} selectedDate={selectedDate} />
-        </div>
-
-        {/* Search */}
+        {/* Search - now at top */}
         <SearchBar
           value={search}
           onChange={setSearch}
@@ -71,16 +60,31 @@ const Index = () => {
           onToDateChange={setToDate}
         />
 
+        {/* Date Navigator */}
+        <DateNavigator date={selectedDate} onDateChange={setSelectedDate} />
+
+        {/* Add Expense Form */}
+        <div className="bg-card rounded-xl p-5 shadow-card">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-bold">نیا اندراج</h2>
+            <span className="text-sm text-muted-foreground bg-secondary px-3 py-1 rounded-full">
+              📅 {formatDateUrdu(selectedDate)}
+            </span>
+          </div>
+          <AddExpenseForm onAdded={refresh} selectedDate={selectedDate} />
+        </div>
+
         {/* Expense List */}
         <div>
           <h2 className="text-xl font-bold mb-3">
             {isSearching
-              ? `🔍 تلاش کے نتائج`
-              : `آج کے اخراجات`}
+              ? `🔍 تلاش کے نتائج (${searchResults.length})`
+              : `📋 ${formatDateUrdu(selectedDate)} کے اخراجات`}
           </h2>
           <ExpenseList
             expenses={isSearching ? searchResults : filtered}
             onDelete={refresh}
+            showDate={!!isSearching}
           />
         </div>
       </main>
